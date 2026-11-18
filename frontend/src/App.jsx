@@ -1,30 +1,14 @@
-import { useEffect, useState } from "react";
-import HealthCheck from "./components/HealthCheck/HealthCheck";
-import NavBar from "./components/NavBar/NavBar";
 import TrialSignupPage from "./pages/TrialSignupPage";
-import InventoryPage from "./pages/InventoryPage/InventoryPage";
-import SalesPage from "./pages/SalesPage/SalesPage";
-import { checkHealth } from "./services/api";
+import StaffApp from "./components/StaffApp/StaffApp";
 
 function App() {
-  const [status, setStatus] = useState("checking");
-  const [page, setPage] = useState("trial");
+  // Parents scan the QR code → /trial → only the sign-up form
+  if (window.location.pathname.startsWith("/trial")) {
+    return <TrialSignupPage />;
+  }
 
-  useEffect(() => {
-    checkHealth().then(setStatus);
-  }, []);
-
-  return (
-    <div>
-      <h1>Martial Arts Academy Platform</h1>
-      <HealthCheck status={status} />
-      <NavBar current={page} onChange={setPage} />
-
-      {page === "trial" && <TrialSignupPage />}
-      {page === "inventory" && <InventoryPage />}
-      {page === "sales" && <SalesPage />}
-    </div>
-  );
+  // Everything else → staff area
+  return <StaffApp />;
 }
 
 export default App;

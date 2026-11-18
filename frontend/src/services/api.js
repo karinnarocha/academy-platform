@@ -68,6 +68,11 @@ export async function createTrialSignup(signupData) {
     return readJson(res);
 }
 
+export async function getTrialSignups() {
+    const res = await fetch(`${API_URL}/trial-signup/`);
+    return readJson(res);
+}
+
 // ---------- INVENTORY ----------
 
 export async function getProducts() {

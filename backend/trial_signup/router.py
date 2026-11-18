@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from sqlmodel import select, col
 from database import SessionDep
 from students.parent_model import Parent
 from students.student_model import Student
@@ -6,6 +7,32 @@ from waivers.waiver_model import Waiver
 from trial_signup.schemas import TrialSignupRequest, ChildInput
 
 router = APIRouter(prefix="/trial-signup", tags=["trial-signup"])
+
+
+@router.get("/")
+def list_trial_signups(session: SessionDep):
+    # Each waiver + the student it covers + the contact person (if any)
+    rows = session.exec(
+        select(Waiver, Student, Parent)
+        .join(Student, Waiver.student_id == Student.id)
+        .join(Parent, Student.parent_id == Parent.id, isouter=True)
+        .order_by(col(Waiver.signed_at).desc())
+    ).all()
+
+    return [
+        {
+            "waiver_id": waiver.id,
+            "signed_at": waiver.signed_at,
+            "signed_by": waiver.signed_by,
+            "student_name": f"{student.first_name} {student.last_name}",
+            "date_of_birth": student.date_of_birth,
+            "contact_name": f"{parent.first_name} {parent.last_name}" if parent else "",
+            "phone": parent.phone if parent else "",
+            "email": parent.email if parent else "",
+        }
+        for waiver, student, parent in rows
+    ]
+
 
 @router.post("/")
 def create_trial_signup(data: TrialSignupRequest, session: SessionDep):

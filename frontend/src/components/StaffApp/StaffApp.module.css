@@ -1,0 +1,11 @@
+.header {
+    padding: 16px;
+    background: #111827;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #fff;
+    text-align: center;
+}
