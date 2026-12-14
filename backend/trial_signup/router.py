@@ -4,6 +4,7 @@ from database import SessionDep
 from students.parent_model import Parent
 from students.student_model import Student
 from waivers.waiver_model import Waiver
+from membership.membership_model import Membership
 from trial_signup.schemas import TrialSignupRequest, ChildInput
 
 router = APIRouter(prefix="/trial-signup", tags=["trial-signup"])
@@ -19,9 +20,14 @@ def list_trial_signups(session: SessionDep):
         .order_by(col(Waiver.signed_at).desc())
     ).all()
 
+    # Who is already a member? {student_id: plan_name}
+    memberships = session.exec(select(Membership).where(Membership.status != "cancelled")).all()
+    plan_by_student = {m.student_id: m.plan_name for m in memberships}
+
     return [
         {
             "waiver_id": waiver.id,
+            "student_id": student.id,
             "signed_at": waiver.signed_at,
             "signed_by": waiver.signed_by,
             "student_name": f"{student.first_name} {student.last_name}",
@@ -29,6 +35,7 @@ def list_trial_signups(session: SessionDep):
             "contact_name": f"{parent.first_name} {parent.last_name}" if parent else "",
             "phone": parent.phone if parent else "",
             "email": parent.email if parent else "",
+            "membership": plan_by_student.get(student.id, ""),
         }
         for waiver, student, parent in rows
     ]
