@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import HealthCheck from "../HealthCheck/HealthCheck";
 import NavBar from "../NavBar/NavBar";
+import TrialListPage from "../../pages/TrialListPage/TrialListPage";
 import InventoryPage from "../../pages/InventoryPage/InventoryPage";
 import SalesPage from "../../pages/SalesPage/SalesPage";
 import { checkHealth } from "../../services/api";
@@ -8,7 +9,7 @@ import styles from "./StaffApp.module.css";
 
 export default function StaffApp() {
     const [status, setStatus] = useState("checking");
-    const [page, setPage] = useState("inventory");
+    const [page, setPage] = useState("trials");
 
     useEffect(() => {
         checkHealth().then(setStatus);
@@ -22,6 +23,7 @@ export default function StaffApp() {
             <HealthCheck status={status} />
             <NavBar current={page} onChange={setPage} />
 
+            {page === "trials" && <TrialListPage />}
             {page === "inventory" && <InventoryPage />}
             {page === "sales" && <SalesPage />}
         </div>

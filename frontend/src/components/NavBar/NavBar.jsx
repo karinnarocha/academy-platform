@@ -1,6 +1,7 @@
 import styles from "./NavBar.module.css";
 
 const TABS = [
+    { id: "trials", label: "Trial List" },
     { id: "inventory", label: "Inventory" },
     { id: "sales", label: "Sales" },
 ];
